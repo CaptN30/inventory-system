@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Sari-Sari Store</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gradient-to-br from-blue-900 to-blue-500 flex items-center justify-center h-screen">
+
+    <!-- CARD -->
+    <div class="bg-white w-full max-w-md p-8 rounded-2xl shadow-2xl">
+
+        <!-- HEADER -->
+        <h1 class="text-2xl font-bold text-center text-gray-800">
+            🛒 Rhen Rhen Sari-Sari Store
+        </h1>
+
+        <p class="text-center text-gray-500 text-sm mt-2 mb-6">
+            Inventory & Sales Management System
+        </p>
+
+        <!-- USERNAME -->
+        <label class="text-sm text-gray-600">Username</label>
+        <input
+            type="text"
+            id="username"
+            placeholder="Enter username"
+            class="w-full border border-gray-300 p-3 rounded-lg mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+
+        <!-- PASSWORD -->
+        <label class="text-sm text-gray-600">Password</label>
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter password"
+            class="w-full border border-gray-300 p-3 rounded-lg mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+
+        <!-- BUTTON -->
+        <button
+            onclick="login()"
+            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold p-3 rounded-lg transition"
+        >
+            Login
+        </button>
+
+        <!-- ERROR -->
+        <p id="error" class="text-red-500 text-sm text-center mt-4"></p>
+
+        <!-- FOOTER -->
+        <p class="text-xs text-gray-400 text-center mt-6">
+            Secure access for store management
+        </p>
+
+    </div>
+
+<script src="assets/css/js/auth.js"></script>
+<script src="assets/css/js/storage.js"></script>
+
+</body>
+</html>

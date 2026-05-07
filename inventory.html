@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventory | System</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- MOBILE HEADER -->
+<header class="md:hidden bg-blue-900 text-white p-4 flex justify-between items-center">
+    <h1 class="font-bold text-lg">📦 Inventory</h1>
+    <button onclick="document.getElementById('sidebar').classList.toggle('hidden')">
+        ☰
+    </button>
+</header>
+
+<div class="flex flex-col md:flex-row">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar"
+        class="hidden md:block w-full md:w-64 bg-blue-900 text-white md:h-screen p-6">
+
+        <h1 class="text-2xl font-bold mb-6">🛒 Inventory System</h1>
+
+        <nav class="space-y-2 text-sm md:text-base">
+
+            <a href="dashboard.html" class="block p-2 rounded hover:bg-blue-700">📊 Dashboard</a>
+            <a href="inventory.html" class="block p-2 bg-blue-700 rounded">📦 Inventory</a>
+            <a href="sales.html" class="block p-2 hover:bg-blue-700 rounded">💰 Sales</a>
+            <a href="gcash.html" class="block p-2 hover:bg-blue-700 rounded">💲 GCash</a>
+            <a href="history.html" class="block p-2 hover:bg-blue-700 rounded">📜 History</a>
+            <a href="profit.html" class="block p-2 hover:bg-blue-700 rounded">📈 Profit</a>
+
+        </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 p-4 md:p-8">
+
+        <h1 class="text-xl md:text-3xl font-bold mb-6">
+            📦 Inventory Management
+        </h1>
+
+        <!-- FORM -->
+        <div class="bg-white p-4 md:p-6 rounded-xl shadow mb-6">
+
+            <h2 class="text-lg font-semibold mb-4">
+                Add New Product
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+
+                <input type="text" id="productName"
+                    placeholder="Product Name"
+                    class="border p-3 rounded w-full text-sm md:text-base">
+
+                <input type="number" id="productPrice"
+                    placeholder="Capital Price"
+                    class="border p-3 rounded w-full text-sm md:text-base">
+
+                <input type="number" id="productSRP"
+                    placeholder="SRP"
+                    class="border p-3 rounded w-full text-sm md:text-base">
+
+                <input type="number" id="productStock"
+                    placeholder="Stock"
+                    class="border p-3 rounded w-full text-sm md:text-base">
+
+                <button onclick="addProduct()"
+                    class="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded w-full">
+                    ➕ Add
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- TABLE -->
+        <div class="bg-white rounded-xl shadow overflow-x-auto">
+
+            <div class="p-4 border-b">
+                <h2 class="text-lg font-semibold">
+                    Product List
+                </h2>
+            </div>
+
+            <table class="w-full min-w-[600px] text-left text-sm md:text-base">
+
+                <thead class="bg-gray-100 text-gray-600">
+                    <tr>
+                        <th class="p-3 md:p-4">Name</th>
+                        <th class="p-3 md:p-4">Capital</th>
+                        <th class="p-3 md:p-4">SRP</th>
+                        <th class="p-3 md:p-4">Stock</th>
+                        <th class="p-3 md:p-4">Profit</th>
+                        <th class="p-3 md:p-4">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="productTable" class="divide-y"></tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="assets/css/js/storage.js"></script>
+<script src="assets/css/js/inventory.js"></script>
+
+<script>
+window.addEventListener("storage", () => {
+    location.reload();
+});
+</script>
+
+</body>
+</html>

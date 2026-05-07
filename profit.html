@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profit | System</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- MOBILE HEADER -->
+<header class="md:hidden bg-blue-900 text-white p-4 flex justify-between items-center">
+    <h1 class="font-bold">📈 Profit</h1>
+    <button onclick="document.getElementById('sidebar').classList.toggle('hidden')">
+        ☰
+    </button>
+</header>
+
+<div class="flex flex-col md:flex-row">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar"
+        class="hidden md:block w-full md:w-64 bg-blue-900 text-white md:h-screen p-6">
+
+        <h1 class="text-2xl font-bold mb-6">🛒 Inventory System</h1>
+
+        <nav class="space-y-2 text-sm md:text-base">
+
+            <a href="dashboard.html" class="block p-2 rounded hover:bg-blue-700">📊 Dashboard</a>
+            <a href="inventory.html" class="block p-2 rounded hover:bg-blue-700">📦 Inventory</a>
+            <a href="sales.html" class="block p-2 rounded hover:bg-blue-700">💰 Sales</a>
+            <a href="gcash.html" class="block p-2 rounded hover:bg-blue-700">💲 GCash</a>
+            <a href="history.html" class="block p-2 rounded hover:bg-blue-700">📜 History</a>
+            <a href="profit.html" class="block p-2 bg-blue-700 rounded">📈 Profit</a>
+
+        </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 p-4 md:p-8">
+
+        <h1 class="text-xl md:text-3xl font-bold mb-6">
+            📈 Daily Profit Calculator
+        </h1>
+
+        <!-- INPUT CARD -->
+        <div class="bg-white p-4 md:p-6 rounded-xl shadow mb-6">
+
+            <label class="text-sm text-gray-600">Total Daily Sales</label>
+
+            <input
+                type="number"
+                id="dailySales"
+                placeholder="Enter total sales"
+                class="border p-3 rounded w-full mt-2 text-base"
+            >
+
+            <button
+                onclick="calculateProfit()"
+                class="mt-4 bg-green-600 hover:bg-green-700 text-white p-3 rounded w-full"
+            >
+                Calculate Profit (15%)
+            </button>
+
+            <div class="mt-4 text-lg font-bold">
+                Profit:
+                <span id="profitResult" class="text-green-600">₱0</span>
+            </div>
+
+        </div>
+
+        <!-- TABLE CARD -->
+        <div class="bg-white p-4 md:p-6 rounded-xl shadow overflow-x-auto">
+
+            <h2 class="font-bold mb-4">📊 Profit History</h2>
+
+            <table class="w-full min-w-[500px] text-left text-sm md:text-base">
+
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="p-2">Sales</th>
+                        <th class="p-2">Profit</th>
+                        <th class="p-2">Date</th>
+                        <th class="p-2">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="profitTable"></tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+</div>
+
+<script>
+let profits = JSON.parse(localStorage.getItem("profits")) || [];
+
+function save() {
+    localStorage.setItem("profits", JSON.stringify(profits));
+}
+
+function calculateProfit() {
+
+    let sales = Number(document.getElementById("dailySales").value);
+
+    if (!sales || sales <= 0) return alert("Enter valid sales");
+
+    let profit = sales * 0.15;
+
+    document.getElementById("profitResult").innerText =
+        "₱" + profit.toFixed(2);
+
+    profits.push({
+        id: Date.now(),
+        sales,
+        profit,
+        date: new Date().toLocaleDateString()
+    });
+
+    save();
+    renderProfit();
+}
+
+function deleteProfit(id) {
+    profits = profits.filter(p => p.id !== id);
+    save();
+    renderProfit();
+}
+
+function renderProfit() {
+
+    let table = document.getElementById("profitTable");
+    table.innerHTML = "";
+
+    if (profits.length === 0) {
+        table.innerHTML = `
+        <tr>
+            <td colspan="4" class="p-4 text-center text-gray-500">
+                No records found
+            </td>
+        </tr>`;
+        return;
+    }
+
+    profits.forEach(p => {
+
+        table.innerHTML += `
+        <tr class="border-b">
+
+            <td class="p-2">₱${p.sales}</td>
+            <td class="p-2 text-green-600 font-bold">₱${p.profit.toFixed(2)}</td>
+            <td class="p-2">${p.date}</td>
+
+            <td class="p-2">
+                <button onclick="deleteProfit(${p.id})"
+                    class="bg-red-600 text-white px-3 py-1 rounded text-xs md:text-sm">
+                    Delete
+                </button>
+            </td>
+
+        </tr>`;
+    });
+}
+
+renderProfit();
+</script>
+
+</body>
+</html>

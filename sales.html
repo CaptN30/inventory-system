@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales | Inventory System</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- MOBILE HEADER (MATCH INVENTORY) -->
+<header class="md:hidden bg-blue-900 text-white p-4 flex justify-between items-center">
+    <h1 class="font-bold text-lg">💰 Sales</h1>
+    <button onclick="document.getElementById('sidebar').classList.toggle('hidden')">
+        ☰
+    </button>
+</header>
+
+<div class="flex flex-col md:flex-row">
+
+    <!-- SIDEBAR (MATCH INVENTORY EXACT STYLE) -->
+    <aside id="sidebar"
+        class="hidden md:block w-full md:w-64 bg-blue-900 text-white md:h-screen p-6">
+
+        <h1 class="text-2xl font-bold mb-6 md:mb-10">
+            🛒 Inventory System
+        </h1>
+
+        <nav class="space-y-2">
+
+            <a href="dashboard.html" class="block p-2 rounded hover:bg-blue-700">📊 Dashboard</a>
+            <a href="inventory.html" class="block p-2 rounded hover:bg-blue-700">📦 Inventory</a>
+            <a href="sales.html" class="block p-2 rounded bg-blue-700">💰 Sales</a>
+            <a href="gcash.html" class="block p-2 rounded hover:bg-blue-700">💲 GCash</a>
+            <a href="history.html" class="block p-2 rounded hover:bg-blue-700">📜 History</a>
+            <a href="profit.html" class="block p-2 rounded hover:bg-blue-700">📈 Profit</a>
+
+            <button class="w-full mt-6 bg-red-500 hover:bg-red-600 p-2 rounded">
+                🚪 Logout
+            </button>
+
+        </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 p-4 md:p-8">
+
+        <!-- HEADER -->
+        <h1 class="text-xl md:text-3xl font-bold mb-6">
+            💰 Sales System
+        </h1>
+
+        <!-- PRODUCTS -->
+        <div id="salesContainer"
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        </div>
+
+        <!-- HISTORY -->
+        <div class="mt-10 bg-white p-4 md:p-6 rounded-xl shadow">
+
+            <h2 class="text-lg font-bold mb-4">
+                📜 Sales History
+            </h2>
+
+            <div id="salesHistory" class="space-y-3"></div>
+
+        </div>
+
+    </main>
+</div>
+
+<script src="assets/css/js/storage.js"></script>
+
+<script>
+let products = getData("products") || [];
+let sales = getData("sales") || [];
+
+const container = document.getElementById("salesContainer");
+const history = document.getElementById("salesHistory");
+
+function renderSales() {
+
+    container.innerHTML = "";
+
+    products.forEach(product => {
+
+        const srp = product.srp || product.price;
+
+        container.innerHTML += `
+        <div class="bg-white p-4 rounded-xl shadow">
+
+            <div class="flex justify-between mb-2">
+                <h2 class="font-bold text-sm md:text-base">${product.name}</h2>
+                <span class="text-xs text-gray-500">Stock: ${product.stock}</span>
+            </div>
+
+            <p class="text-sm">Price: ₱${product.price}</p>
+            <p class="text-sm text-blue-600">SRP: ₱${srp}</p>
+
+            <input type="number"
+                id="qty-${product.id}"
+                value="1"
+                min="1"
+                max="${product.stock}"
+                class="border p-2 rounded w-full mt-3 text-sm">
+
+            <button onclick="sellProduct(${product.id})"
+                class="w-full mt-3 bg-green-600 text-white p-2 rounded text-sm">
+                Sell
+            </button>
+
+        </div>
+        `;
+    });
+}
+
+function sellProduct(id) {
+
+    const product = products.find(p => p.id === id);
+    const qty = Number(document.getElementById(`qty-${id}`).value);
+
+    if (!qty || qty <= 0) return alert("Invalid quantity");
+    if (product.stock < qty) return alert("Not enough stock");
+
+    product.stock -= qty;
+
+    sales.push({
+        id: Date.now(),
+        productName: product.name,
+        quantity: qty,
+        total: product.price * qty,
+        timestamp: new Date().toISOString()
+    });
+
+    saveData("products", products);
+    saveData("sales", sales);
+
+    renderSales();
+    renderSalesHistory();
+}
+
+function renderSalesHistory() {
+
+    history.innerHTML = "";
+
+    if (sales.length === 0) {
+        history.innerHTML = `<p class="text-gray-500 text-sm">No sales yet.</p>`;
+        return;
+    }
+
+    sales.slice().reverse().forEach(s => {
+
+        history.innerHTML += `
+        <div class="flex flex-col sm:flex-row sm:justify-between gap-2 border p-3 rounded text-sm">
+
+            <div>
+                <p class="font-semibold">${s.productName}</p>
+                <p class="text-xs text-gray-500">
+                    Qty: ${s.quantity} • ₱${s.total}
+                </p>
+                <p class="text-xs text-gray-400">
+                    ${new Date(s.timestamp).toLocaleString()}
+                </p>
+            </div>
+
+            <button onclick="deleteSale(${s.id})"
+                class="bg-red-500 text-white px-3 py-1 rounded text-sm w-full sm:w-auto">
+                Delete
+            </button>
+
+        </div>
+        `;
+    });
+}
+
+function deleteSale(id) {
+
+    if (!confirm("Delete this sale?")) return;
+
+    sales = sales.filter(s => s.id !== id);
+
+    saveData("sales", sales);
+
+    renderSales();
+    renderSalesHistory();
+}
+
+renderSales();
+renderSalesHistory();
+</script>
+
+</body>
+</html>

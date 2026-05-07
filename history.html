@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>History | System</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- TOP BAR (MOBILE) -->
+<header class="md:hidden bg-blue-900 text-white p-4 flex justify-between items-center">
+    <h1 class="font-bold">📜 History</h1>
+    <button onclick="document.getElementById('menu').classList.toggle('hidden')">
+        ☰
+    </button>
+</header>
+
+<div class="flex flex-col md:flex-row">
+
+    <!-- SIDEBAR -->
+    <aside id="menu"
+        class="hidden md:block w-full md:w-64 bg-blue-900 text-white md:h-screen p-6">
+
+        <h1 class="text-2xl font-bold mb-6 md:mb-10">
+            🛒 Inventory System
+        </h1>
+
+          <nav class="space-y-2">
+      
+            <a href="dashboard.html" class="block p-2 rounded hover:bg-blue-700">📊 Dashboard</a>
+            <a href="inventory.html" class="block p-2 rounded hover:bg-blue-700">📦 Inventory</a>
+            <a href="sales.html" class="block p-2 rounded hover:bg-blue-700">💰 Sales</a>
+            <a href="gcash.html" class="block p-2 rounded hover:bg-blue-700">💲 GCash</a>
+            <a href="history.html" class="block p-2 rounded hover:bg-blue-700">📜 History</a>
+			<a href="profit.html" class="block p-2 rounded bg-blue-700">📈 Profit</a>
+
+
+            <button
+                onclick="logout()"
+                class="w-full mt-6 bg-red-500 hover:bg-red-600 p-2 rounded">
+                🚪 Logout
+            </button>
+
+        </nav>
+		
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 p-4 md:p-8">
+
+        <h1 class="text-2xl md:text-3xl font-bold mb-6">
+            📜 Transaction History
+        </h1>
+
+        <!-- FILTER -->
+        <div class="bg-white p-4 rounded-xl shadow mb-6">
+
+            <label class="text-sm text-gray-600">Filter by Date</label>
+
+            <input type="date"
+                id="dateFilter"
+                class="border p-2 rounded w-full mt-2"
+                onchange="renderHistory()">
+
+        </div>
+
+        <!-- SUMMARY -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+
+            <div class="bg-white p-4 rounded-xl shadow">
+                <p class="text-gray-500">Total Sales</p>
+                <h2 id="totalSales" class="text-2xl font-bold text-green-600">₱0</h2>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl shadow">
+                <p class="text-gray-500">Total Cash Out</p>
+                <h2 id="totalCashOut" class="text-2xl font-bold text-red-500">₱0</h2>
+            </div>
+
+        </div>
+
+        <!-- TABLE (MOBILE SCROLL) -->
+        <div class="bg-white rounded-xl shadow overflow-x-auto">
+
+            <table class="w-full min-w-[600px] text-left">
+
+                <thead class="bg-gray-100 text-gray-600">
+                    <tr>
+                        <th class="p-4">Type</th>
+                        <th class="p-4">Description</th>
+                        <th class="p-4">Amount</th>
+                        <th class="p-4">Date</th>
+                        <th class="p-4">Time</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyTable" class="divide-y"></tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+</div>
+
+<script src="assets/css/js/storage.js"></script>
+
+<script>
+function renderHistory() {
+
+    let sales = getData("sales") || [];
+    let gcash = getData("gcashTransactions") || [];
+
+    let dateFilter = document.getElementById("dateFilter").value;
+
+    let all = [];
+
+    // SALES
+    sales.forEach(s => {
+        let date = new Date(s.timestamp);
+        let d = date.toISOString().split("T")[0];
+
+        if(!dateFilter || dateFilter === d) {
+            all.push({
+                type: "Sale",
+                desc: s.productName + " x" + s.quantity,
+                amount: s.total,
+                date: d,
+                time: date.toLocaleTimeString()
+            });
+        }
+    });
+
+    // GCASH
+    gcash.forEach(g => {
+
+        const dateObj = new Date(g.timestamp || (g.date + " " + g.time));
+        if (isNaN(dateObj)) return;
+
+        let d = dateObj.toISOString().split("T")[0];
+
+        if (!dateFilter || dateFilter === d) {
+            all.push({
+                type: "Cash Out",
+                desc: g.note || "GCash Withdrawal",
+                amount: Number(g.amount),
+                date: d,
+                time: dateObj.toLocaleTimeString()
+            });
+        }
+    });
+
+    all.sort((a,b) => new Date(b.date) - new Date(a.date));
+
+    let table = document.getElementById("historyTable");
+    table.innerHTML = "";
+
+    let totalSales = 0;
+    let totalCashOut = 0;
+
+    all.forEach(item => {
+
+        if(item.type === "Sale") totalSales += Number(item.amount);
+        if(item.type === "Cash Out") totalCashOut += Number(item.amount);
+
+        table.innerHTML += `
+        <tr>
+            <td class="p-4 font-semibold">
+                ${item.type === "Sale"
+                    ? '<span class="text-green-600">Sale</span>'
+                    : '<span class="text-red-500">Cash Out</span>'}
+            </td>
+
+            <td class="p-4">${item.desc}</td>
+            <td class="p-4 font-bold">₱${item.amount}</td>
+            <td class="p-4">${item.date}</td>
+            <td class="p-4">${item.time}</td>
+        </tr>
+        `;
+    });
+
+    document.getElementById("totalSales").innerText = "₱" + totalSales;
+    document.getElementById("totalCashOut").innerText = "₱" + totalCashOut;
+}
+
+renderHistory();
+</script>
+
+</body>
+</html>
